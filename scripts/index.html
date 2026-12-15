@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Over 1.5 Scanner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f3f5f4;--card:#fff;--tx:#10201a;--mut:#62736b;--bd:#dde4e0;--ok:#0c8a4a;--okbg:#e4f5eb;--warn:#9a6a00;--warnbg:#fff3d6;--hero:linear-gradient(135deg,#0b3d2a,#0c8a4a);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1411;--card:#16201b;--tx:#eaf3ee;--mut:#8fa399;--bd:#26342d;--ok:#3ecf84;--okbg:#12301f;--warn:#f0c15a;--warnbg:#3a2f12;--hero:linear-gradient(135deg,#06241a,#0a6a3a);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.hero{background:var(--hero);color:#fff;padding:26px 18px 34px}
+.wrap{max-width:720px;margin:0 auto}
+.logo{font-weight:800;font-size:13px;opacity:.85}
+h1{margin:6px 0 4px;font-size:26px;line-height:1.15}
+.hero p{margin:0;opacity:.85;font-size:14px}
+main{max-width:720px;margin:-18px auto 0;padding:0 14px 30px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
+h3{margin:6px 0 8px;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--okbg);color:var(--ok);font-weight:600}
+.chip.w{background:var(--warnbg);color:var(--warn)}
+.sec{font-size:13px;color:var(--mut);margin:18px 2px 8px}
+.msg{padding:14px;color:var(--mut)}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+<div class="logo">⚽ Over 1.5 Scanner</div>
+<h1>Today’s best matches</h1>
+<p id="meta">Loading…</p>
+</div></div>
+<main>
+<div id="top"></div>
+<div class="sec" id="moreH" hidden>More that passed</div>
+<div id="more"></div>
+<p class="note">Estimates only, never a guarantee. Bet small and only what you can afford to lose. 18+.</p>
+</main>
+<script>
+function card(m){
+  var c=document.createElement("div");c.className="card";
+  var t=document.createElement("div");t.className="top";
+  var a=document.createElement("span");a.textContent=m.league+" · "+m.country;
+  var b=document.createElement("span");
+  b.textContent=new Date(m.kickoff).toLocaleString([], {weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  t.appendChild(a);t.appendChild(b);
+  var h=document.createElement("h3");h.textContent=m.home+" vs "+m.away;
+  var r=document.createElement("div");r.className="row";
+  var chips=["✔ Goals","✔ Head-to-head "+m.h2h_over_pct+"%","✔ Form"];
+  if(m.status==="value")chips.push("✔ Edge +"+(m.edge*100).toFixed(1)+"% at "+m.odds.toFixed(2));
+  else if(m.status==="no_edge")chips.push("No edge at "+m.odds.toFixed(2));
+  else chips.push("Odds not found");
+  chips.forEach(function(x,i){var s=document.createElement("span");s.className="chip"+(i===3&&m.status!=="value"?" w":"");s.textContent=x;r.appendChild(s)});
+  c.appendChild(t);c.appendChild(h);c.appendChild(r);return c;
+}
+fetch("data.json?"+Date.now()).then(function(r){return r.json()}).then(function(d){
+  var u=new Date(d.updated);
+  document.getElementById("meta").textContent="Updated "+u.toLocaleString()+" · "+d.checked+" matches checked";
+  var T=document.getElementById("top");
+  if(!d.top.length)T.innerHTML='<div class="card msg">No matches passed the filters in this run.</div>';
+  d.top.forEach(function(m){T.appendChild(card(m))});
+  if(d.more.length){document.getElementById("moreH").hidden=false;d.more.forEach(function(m){document.getElementById("more").appendChild(card(m))})}
+}).catch(function(){
+  document.getElementById("meta").textContent="No data yet";
+  document.getElementById("top").innerHTML='<div class="card msg">data.json not found. Run the “Daily match scan” workflow once.</div>';
+});
+</script>
+</body>
+</html>
